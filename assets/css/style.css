@@ -1,0 +1,426 @@
+/* ==========================================================================
+   Collectibles Shop - Premium Design System
+   Architecture: Layered (Variables -> Base -> Layout -> Components -> Utilities)
+   Refactor: Scoped selectors to improve maintainability & prevent conflicts
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. VARIABLES & TOENS
+   -------------------------------------------------------------------------- */
+:root {
+    /* Core Palette - Neutral Slate & Premium Blue */
+    --primary: #0f172a;
+    /* Slate 900 */
+    --primary-light: #1e293b;
+    /* Slate 800 */
+    --secondary: #64748b;
+    /* Slate 500 */
+    --accent: #2563eb;
+    /* Blue 600 */
+    --accent-hover: #1d4ed8;
+    /* Blue 700 */
+    --accent-soft: rgba(37, 99, 235, 0.1);
+
+    /* Semantic Colors */
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --background: #f8fafc;
+    /* Slate 50 */
+    --card-bg: #ffffff;
+
+    /* Neutral Grays */
+    --border-subtle: #e2e8f0;
+    /* Slate 200 */
+    --border-medium: #cbd5e1;
+    /* Slate 300 */
+    --text-main: #334155;
+    /* Slate 700 */
+    --text-muted: #64748b;
+    /* Slate 500 */
+
+    /* Design Tokens */
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-xl: 32px;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+    --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Spacing System */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+}
+
+/* --------------------------------------------------------------------------
+   2. BASE LAYER (Resets & Defaults)
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Scoped body defaults to avoid leakage if system is embedded elsewhere */
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--background);
+    color: var(--text-main);
+    line-height: 1.6;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Typography Reset */
+:where(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    margin-top: 0;
+}
+
+/* Specific Heading Sizes */
+h1 {
+    font-size: 3rem;
+}
+
+h2 {
+    font-size: 2.25rem;
+}
+
+h3 {
+    font-size: 1.5rem;
+}
+
+p {
+    color: var(--text-muted);
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+/* --------------------------------------------------------------------------
+   3. LAYOUT LAYER (Major Page Sections)
+   -------------------------------------------------------------------------- */
+.container {
+    max-width: 1280px;
+}
+
+/* Header - Modern Glassmorphism */
+.navbar {
+    background: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: var(--space-4) 0;
+}
+
+.navbar-brand {
+    font-weight: 800;
+    font-size: 1.25rem;
+    color: var(--primary) !important;
+    letter-spacing: -0.05em;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.navbar-brand i {
+    color: var(--accent);
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    font-weight: 500;
+    color: var(--text-main) !important;
+    padding: var(--space-2) var(--space-4) !important;
+    border-radius: var(--radius-md);
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--accent) !important;
+    background: var(--accent-soft);
+}
+
+/* Specific Fix for Nav Pills - Ensure high contrast */
+.nav-pills .nav-link.active {
+    color: white !important;
+    background-color: var(--accent) !important;
+}
+
+/* Header Utilities */
+.text-border {
+    color: var(--border-medium);
+    margin: 0 var(--space-2);
+    user-select: none;
+}
+
+/* Nav Link Icons */
+.nav-link i {
+    font-size: 1.25rem;
+    transition: var(--transition);
+}
+
+/* Cart Specific - Modern & Refined */
+.nav-link.cart-link {
+    color: var(--accent) !important;
+    background: white !important;
+    /* Cleaner white background */
+    border: 1.5px solid var(--border-subtle);
+    padding: var(--space-2) var(--space-3.5) !important;
+    margin-right: var(--space-2);
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-link.cart-link:hover {
+    background: var(--accent-hover) !important;
+    color: white !important;
+    border-color: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+}
+
+.cart-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid white;
+    /* Essential for clarity over different backgrounds */
+    top: -5px !important;
+    right: -8px !important;
+    left: auto !important;
+    background-color: var(--accent) !important;
+    box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+    transition: var(--transition);
+}
+
+.nav-link.cart-link:hover .cart-badge {
+    background: white !important;
+    color: var(--accent) !important;
+    border-color: var(--accent-hover);
+}
+
+/* Hero Section */
+.hero-section {
+    padding: var(--space-12) 0;
+    background: radial-gradient(circle at top right, #eff6ff 0%, #ffffff 50%);
+    overflow: hidden;
+}
+
+.hero-subtitle {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.75rem;
+    color: var(--accent);
+    margin-bottom: var(--space-4);
+    display: block;
+}
+
+/* --------------------------------------------------------------------------
+   4. COMPONENT LAYER (Reusable UI Elements)
+   -------------------------------------------------------------------------- */
+
+/* Cards */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    overflow: hidden;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+/* Buttons */
+.btn {
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+}
+
+.btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.btn-outline-primary {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.btn-outline-primary:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+    border: 1.5px solid var(--border-subtle);
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: white;
+    transition: var(--transition);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    outline: none;
+}
+
+/* Badges */
+.badge {
+    padding: 0.5em 0.8em;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+}
+
+.badge-soft-primary {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.badge-soft-success {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success);
+}
+
+/* Tables */
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table thead th {
+    background: var(--background);
+    padding: var(--space-4);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.table tbody td {
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   5. PAGE/FEATURE LAYER (Domain Specific Styles)
+   -------------------------------------------------------------------------- */
+
+/* Product Cards */
+.product-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-image-wrapper {
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--background);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    transition: var(--transition);
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.05);
+}
+
+.section-title {
+    font-size: 2rem;
+    margin-bottom: var(--space-8);
+}
+
+/* --------------------------------------------------------------------------
+   6. UTILITY LAYER (Helpers & Animations)
+   -------------------------------------------------------------------------- */
+.text-accent {
+    color: var(--accent);
+}
+
+.bg-soft {
+    background: var(--background);
+}
+
+.hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl) !important;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+}

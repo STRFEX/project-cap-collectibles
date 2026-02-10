@@ -1,0 +1,27 @@
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# PHP / Composer
+vendor/
+composer.lock
+.php-cs-fixer.cache
+.phpunit.result.cache
+
+# Environment / Sensitive
+.env
+.env.*
+! .env.whitereaper
+
+# Temporary / Uploads
+uploads/*
+!uploads/.gitkeep
+tmp/
+*.log
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
