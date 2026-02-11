@@ -12,36 +12,68 @@ if (isLoggedIn()) {
     exit;
 }
 
-$email = isset($_GET['email']) ? sanitize($_GET['email']) : '';
+$email = isset($_SESSION['reset_email']) ? $_SESSION['reset_email'] : '';
 $sent = isset($_GET['sent']);
 $success = '';
 $error = '';
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $email = sanitize($_POST['email']);
-    $otp_code = trim($_POST['otp_code']);
-    $password = $_POST['password'];
-    $confirm_password = $_POST['confirm_password'];
+// If no email in session, redirect back to forgot password
+if (empty($email) && !isset($_POST['email'])) {
+    header('Location: forgot_password.php');
+    exit;
+}
 
-    // Validation
-    if (empty($email) || empty($otp_code) || empty($password) || empty($confirm_password)) {
-        $error = 'All fields are required.';
-    }
-    elseif (strlen($password) < 6) {
-        $error = 'New password must be at least 6 characters long.';
-    }
-    elseif ($password !== $confirm_password) {
-        $error = 'Passwords do not match.';
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    // CSRF protection
+    if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
+        $error = 'Invalid request. Please try again.';
     }
     else {
-        // Attempt reset
-        if (resetPasswordWithOTP($pdo, $email, $otp_code, $password)) {
-            $success = 'Password reset successfully! Redirecting to login...';
-            // Redirect after 3 seconds
-            header("refresh:3;url=login.php");
+        $email = isset($_SESSION['reset_email']) ? $_SESSION['reset_email'] : '';
+        $otp_code = trim($_POST['otp_code']);
+        $password = $_POST['password'];
+        $confirm_password = $_POST['confirm_password'];
+
+        // Validation
+        if (empty($email) || empty($otp_code) || empty($password) || empty($confirm_password)) {
+            $error = 'All fields are required.';
         }
         else {
-            $error = 'Invalid or expired OTP code. Please try requesting a new one.';
+            // Enforce password policy
+            $passwordCheck = validatePasswordStrength($password);
+            if ($passwordCheck !== true) {
+                $error = $passwordCheck;
+            }
+            elseif ($password !== $confirm_password) {
+                $error = 'Passwords do not match.';
+            }
+            else {
+                // Attempt reset
+                if (resetPasswordWithOTP($pdo, $email, $otp_code, $password)) {
+                    // Clear session reset email
+                    unset($_SESSION['reset_email']);
+                    $success = 'Password reset successfully! Redirecting to login...';
+                    // Redirect after 3 seconds
+                    header("refresh:3;url=login.php");
+                }
+                else {
+                    // Check if OTP is locked due to too many attempts
+                    $stmt = $pdo->prepare("
+                        SELECT attempts FROM password_reset_otps 
+                        WHERE email = ? AND verified = 0 AND expires_at > NOW() 
+                        ORDER BY created_at DESC LIMIT 1
+                    ");
+                    $stmt->execute([$email]);
+                    $otpRecord = $stmt->fetch();
+
+                    if ($otpRecord && $otpRecord['attempts'] >= OTP_MAX_ATTEMPTS) {
+                        $error = 'OTP locked due to too many failed attempts. Please request a new one.';
+                    }
+                    else {
+                        $error = 'Invalid or expired OTP code. Please try again or request a new one.';
+                    }
+                }
+            }
         }
     }
 }
@@ -90,10 +122,13 @@ endif; ?>
                     
                     <?php if (!$success): ?>
                     <form method="POST">
+                        <?php echo csrfField(); ?>
+                        <input type="hidden" name="email" value="<?php echo htmlspecialchars($email); ?>">
+                        
                         <div class="mb-4">
                             <label class="form-label small fw-bold text-muted text-uppercase">Target Account</label>
-                            <input type="email" name="email" value="<?php echo htmlspecialchars($email); ?>" 
-                                   class="form-control bg-light border-0 py-2 rounded-3 text-muted" required readonly>
+                            <input type="email" value="<?php echo htmlspecialchars($email); ?>" 
+                                   class="form-control bg-light border-0 py-2 rounded-3 text-muted" disabled>
                         </div>
                         
                         <div class="mb-4">
@@ -106,7 +141,7 @@ endif; ?>
                         <div class="mb-3">
                             <label for="password" class="form-label small fw-bold text-muted text-uppercase">New Password</label>
                             <input type="password" name="password" id="password" class="form-control py-2 rounded-3" 
-                                   placeholder="Min 6 characters" minlength="6" required>
+                                   placeholder="Min 8 chars, uppercase, lowercase, digit" minlength="8" required>
                         </div>
                         
                         <div class="mb-4">

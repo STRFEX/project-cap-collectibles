@@ -13,6 +13,15 @@ if (php_sapi_name() === 'cli') {
     }
 }
 else {
+    require_once 'config.php';
+    require_once 'includes/functions.php';
+
+    // Restrict to admin users only
+    if (!isLoggedIn() || !isAdmin()) {
+        header('Location: login.php');
+        exit;
+    }
+
     include 'includes/header.php';
     $password = $_GET['password'] ?? '';
     $hash = $password ? password_hash($password, PASSWORD_DEFAULT) : '';

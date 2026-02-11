@@ -133,25 +133,28 @@ endif; ?>
 
     <!-- Trust Markers -->
     <section class="mb-5">
-        <div class="card border-0 bg-primary text-white p-5 rounded-4 overflow-hidden">
-            <div class="position-absolute top-0 end-0 p-5 opacity-10">
-                <i class="bi bi-shield-lock display-1"></i>
-            </div>
-            <div class="row align-items-center g-4">
-                <div class="col-md-4 text-center border-md-end border-white border-opacity-10">
-                    <i class="bi bi-patch-check fs-1 text-accent d-block mb-3"></i>
+        <div class="card border-0 bg-primary text-white p-5 rounded-4 overflow-hidden shadow-lg">
+            <div class="row g-4 position-relative">
+                <div class="col-md-4 text-center border-md-end border-white border-opacity-25">
+                    <div class="mb-4">
+                        <i class="bi bi-patch-check fs-1 text-white"></i>
+                    </div>
                     <h5 class="fw-bold mb-2">Verified Authentic</h5>
-                    <p class="small text-white-50 mb-0">Every item is inspected by our in-house experts before listing.</p>
+                    <p class="small text-white opacity-75 mb-0 mx-auto" style="max-width: 250px;">Every item is inspected by our in-house experts before listing.</p>
                 </div>
-                <div class="col-md-4 text-center border-md-end border-white border-opacity-10">
-                    <i class="bi bi-box-seam fs-1 text-accent d-block mb-3"></i>
+                <div class="col-md-4 text-center border-md-end border-white border-opacity-25">
+                    <div class="mb-4">
+                        <i class="bi bi-box-seam fs-1 text-white"></i>
+                    </div>
                     <h5 class="fw-bold mb-2">Insured Shipping</h5>
-                    <p class="small text-white-50 mb-0">Full insurance coverage on all high-value collectible shipments.</p>
+                    <p class="small text-white opacity-75 mb-0 mx-auto" style="max-width: 250px;">Full insurance coverage on all high-value collectible shipments.</p>
                 </div>
                 <div class="col-md-4 text-center">
-                    <i class="bi bi-arrow-repeat fs-1 text-accent d-block mb-3"></i>
+                    <div class="mb-4">
+                        <i class="bi bi-arrow-repeat fs-1 text-white"></i>
+                    </div>
                     <h5 class="fw-bold mb-2">Secure Trading</h5>
-                    <p class="small text-white-50 mb-0">State-of-the-art encryption protecting every transaction.</p>
+                    <p class="small text-white opacity-75 mb-0 mx-auto" style="max-width: 250px;">State-of-the-art encryption protecting every transaction.</p>
                 </div>
             </div>
         </div>

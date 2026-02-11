@@ -101,15 +101,19 @@ CREATE TABLE IF NOT EXISTS password_reset_otps (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     email VARCHAR(255) NOT NULL,
-    otp_code VARCHAR(6) NOT NULL,
+    otp_code VARCHAR(255) NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     expires_at DATETIME NOT NULL,
     verified TINYINT(1) DEFAULT 0,
+    attempts INT DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_user_id (user_id),
-    INDEX idx_email (email),
-    INDEX idx_otp_code (otp_code)
+    INDEX idx_email (email)
 );
+
+-- Migration for existing databases:
+-- ALTER TABLE password_reset_otps MODIFY COLUMN otp_code VARCHAR(255) NOT NULL;
+-- ALTER TABLE password_reset_otps ADD COLUMN attempts INT DEFAULT 0 AFTER verified;
 
 -- ============================================
 -- Table: user_items (NEW for Marketplace)

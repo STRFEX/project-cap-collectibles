@@ -13,40 +13,52 @@ $success = '';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $current_password = $_POST['current_password'];
-    $new_password = $_POST['new_password'];
-    $confirm_password = $_POST['confirm_password'];
-
-    // Validation
-    if (empty($current_password) || empty($new_password) || empty($confirm_password)) {
-        $error = 'All fields are required.';
-    }
-    elseif (strlen($new_password) < 6) {
-        $error = 'New password must be at least 6 characters long.';
-    }
-    elseif ($new_password !== $confirm_password) {
-        $error = 'New passwords do not match.';
+    // CSRF protection
+    if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
+        $error = 'Invalid request. Please try again.';
     }
     else {
-        // Verify current password
-        $stmt = $pdo->prepare("SELECT password FROM users WHERE id = ?");
-        $stmt->execute([$_SESSION['user_id']]);
-        $user = $stmt->fetch();
+        $current_password = $_POST['current_password'];
+        $new_password = $_POST['new_password'];
+        $confirm_password = $_POST['confirm_password'];
 
-        if ($user && password_verify($current_password, $user['password'])) {
-            // Update password
-            $hashedPassword = password_hash($new_password, PASSWORD_DEFAULT);
-            $stmt = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
-
-            if ($stmt->execute([$hashedPassword, $_SESSION['user_id']])) {
-                $success = 'Password updated successfully.';
-            }
-            else {
-                $error = 'Failed to update password. Please try again.';
-            }
+        // Validation
+        if (empty($current_password) || empty($new_password) || empty($confirm_password)) {
+            $error = 'All fields are required.';
         }
         else {
-            $error = 'Incorrect current password.';
+            // Enforce password policy
+            $passwordCheck = validatePasswordStrength($new_password);
+            if ($passwordCheck !== true) {
+                $error = $passwordCheck;
+            }
+            elseif ($new_password !== $confirm_password) {
+                $error = 'New passwords do not match.';
+            }
+            else {
+                // Verify current password
+                $stmt = $pdo->prepare("SELECT password FROM users WHERE id = ?");
+                $stmt->execute([$_SESSION['user_id']]);
+                $user = $stmt->fetch();
+
+                if ($user && password_verify($current_password, $user['password'])) {
+                    // Update password
+                    $hashedPassword = password_hash($new_password, PASSWORD_DEFAULT);
+                    $stmt = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
+
+                    if ($stmt->execute([$hashedPassword, $_SESSION['user_id']])) {
+                        // Regenerate session for security
+                        session_regenerate_id(true);
+                        $success = 'Password updated successfully.';
+                    }
+                    else {
+                        $error = 'Failed to update password. Please try again.';
+                    }
+                }
+                else {
+                    $error = 'Incorrect current password.';
+                }
+            }
         }
     }
 }
@@ -115,6 +127,7 @@ endif; ?>
                         </div>
                         <div class="card-body p-4">
                             <form method="POST">
+                                <?php echo csrfField(); ?>
                                 <div class="mb-3">
                                     <label for="current_password" class="form-label small fw-bold text-muted text-uppercase">Current Password</label>
                                     <input type="password" name="current_password" id="current_password" 
@@ -124,8 +137,8 @@ endif; ?>
                                 <div class="mb-3">
                                     <label for="new_password" class="form-label small fw-bold text-muted text-uppercase">New Password</label>
                                     <input type="password" name="new_password" id="new_password" 
-                                           class="form-control rounded-3 py-2" minlength="6" required>
-                                    <div class="form-text smallest mt-2">Minimum 6 characters.</div>
+                                           class="form-control rounded-3 py-2" minlength="8" required>
+                                    <div class="form-text smallest mt-2">Min 8 chars. Must include uppercase, lowercase, and a digit.</div>
                                 </div>
                                 <div class="mb-4">
                                     <label for="confirm_password" class="form-label small fw-bold text-muted text-uppercase">Confirm New Password</label>

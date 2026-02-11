@@ -22,7 +22,7 @@
         <p>We received a request to reset the password for your account. Please use the following One-Time Password (OTP) to complete the process:</p>
         
         <div class="otp-box">
-            <div class="otp-code"><?php echo $otpCode; ?></div>
+            <div class="otp-code"><?php echo htmlspecialchars($otpCode, ENT_QUOTES, 'UTF-8'); ?></div>
             <small style="display: block; margin-top: 10px;">Valid for <?php echo OTP_EXPIRY_MINUTES; ?> minutes</small>
         </div>
         

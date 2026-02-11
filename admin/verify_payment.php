@@ -207,7 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
             <div class="col-lg-7">
                 <div class="card audit-card">
                     <div class="card-header bg-white border-bottom p-4">
-                        <h5 class="fw-bold mb-0">Evidence Evidence Hub</h5>
+                        <h5 class="fw-bold mb-0">Evidence Hub</h5>
                     </div>
                     <div class="card-body p-4 p-lg-5">
                         <div class="text-center mb-5">

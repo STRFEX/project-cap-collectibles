@@ -28,7 +28,12 @@ function loadEnv($path)
 }
 
 // Load environment variables
-loadEnv(__DIR__ . '/.env');
+loadEnv(__DIR__ . '/.env.whitereaper');
+
+// Load Composer autoloader (for PHPMailer, etc.)
+if (file_exists(__DIR__ . '/vendor/autoload.php')) {
+    require_once __DIR__ . '/vendor/autoload.php';
+}
 
 // Database credentials
 define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
@@ -47,7 +52,9 @@ define('SMTP_USERNAME', getenv('SMTP_USERNAME') ?: '');
 define('SMTP_PASSWORD', getenv('SMTP_PASSWORD') ?: '');
 define('SMTP_FROM_EMAIL', getenv('SMTP_FROM_EMAIL') ?: '');
 define('SMTP_FROM_NAME', getenv('SMTP_FROM_NAME') ?: 'Collectibles Shop');
-define('OTP_EXPIRY_MINUTES', 10);
+define('OTP_EXPIRY_MINUTES', 5);
+define('OTP_MAX_ATTEMPTS', 5);
+define('OTP_REQUEST_COOLDOWN_SECONDS', 60);
 
 // Inject Security Headers
 header("X-Content-Type-Options: nosniff");

@@ -16,47 +16,51 @@ $message = '';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $email = sanitize($_POST['email']);
-
-    if (empty($email)) {
-        $error = 'Please enter your email address.';
-    }
-    elseif (!isValidEmail($email)) {
-        $error = 'Please enter a valid email address.';
+    // CSRF protection
+    if (!verifyCsrfToken($_POST['csrf_token'] ?? '')) {
+        $error = 'Invalid request. Please try again.';
     }
     else {
-        // Check if email exists
-        $stmt = $pdo->prepare("SELECT id, full_name FROM users WHERE email = ?");
-        $stmt->execute([$email]);
-        $user = $stmt->fetch();
+        $email = sanitize($_POST['email']);
 
-        if ($user) {
-            // Generate and store OTP
-            $otpCode = createPasswordResetOTP($pdo, $user['id'], $email);
+        if (empty($email)) {
+            $error = 'Please enter your email address.';
+        }
+        elseif (!isValidEmail($email)) {
+            $error = 'Please enter a valid email address.';
+        }
+        else {
+            // Check if email exists
+            $stmt = $pdo->prepare("SELECT id, full_name FROM users WHERE email = ?");
+            $stmt->execute([$email]);
+            $user = $stmt->fetch();
 
-            if ($otpCode) {
-                // Send email
-                if (sendOTPEmail($email, $otpCode, $user['full_name'])) {
-                    // Redirect to verification page with email pre-filled
-                    header('Location: verify_otp.php?email=' . urlencode($email) . '&sent=1');
-                    exit;
+            if ($user) {
+                // Generate and store OTP
+                $otpCode = createPasswordResetOTP($pdo, $user['id'], $email);
+
+                if ($otpCode) {
+                    // Send email
+                    if (sendOTPEmail($email, $otpCode, $user['full_name'])) {
+                        // Store email in session (not URL) to avoid leaking in logs/history
+                        $_SESSION['reset_email'] = $email;
+                        header('Location: verify_otp.php?sent=1');
+                        exit;
+                    }
+                    else {
+                        $error = 'Failed to send OTP email. Please check your email configuration.';
+                    }
                 }
                 else {
-                    $error = 'Failed to send OTP email. Please check your email configuration.';
+                    $error = 'Please wait before requesting another OTP.';
                 }
             }
             else {
-                $error = 'System error. Please try again later.';
+                // Anti-enumeration: same redirect behavior for non-existent accounts
+                $_SESSION['reset_email'] = $email;
+                header('Location: verify_otp.php?sent=1');
+                exit;
             }
-        }
-        else {
-            // Security: Show same success message/behavior even if email doesn't exist to prevent enumeration
-            // But for UX, we might just redirect to verify page anyway or show a message
-            // "If an account exists with this email, an OTP has been sent."
-
-            // For this implementation, let's redirect to verify page to make it consistent
-            header('Location: verify_otp.php?email=' . urlencode($email) . '&sent=1');
-            exit;
         }
     }
 }
@@ -89,6 +93,7 @@ include 'includes/header.php';
 endif; ?>
                     
                     <form method="POST">
+                        <?php echo csrfField(); ?>
                         <div class="mb-4">
                             <label for="email" class="form-label small fw-bold text-muted text-uppercase">Email Address</label>
                             <div class="input-group">

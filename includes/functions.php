@@ -414,30 +414,96 @@ function sendOTPEmail($email, $otpCode, $userName)
         return true;
     }
     catch (Exception $e) {
-        // Log error if needed: error_log($mail->ErrorInfo);
+        error_log("OTP Email Error: " . $mail->ErrorInfo);
         return false;
     }
 }
 
 /**
- * Create a new OTP record
+ * Validate password strength
+ * @param string $password
+ * @return string|true Returns true if valid, error message string if invalid
+ */
+function validatePasswordStrength($password)
+{
+    if (strlen($password) < 8) {
+        return 'Password must be at least 8 characters long.';
+    }
+    if (!preg_match('/[A-Z]/', $password)) {
+        return 'Password must contain at least one uppercase letter.';
+    }
+    if (!preg_match('/[a-z]/', $password)) {
+        return 'Password must contain at least one lowercase letter.';
+    }
+    if (!preg_match('/[0-9]/', $password)) {
+        return 'Password must contain at least one digit.';
+    }
+    return true;
+}
+
+/**
+ * Cleanup expired and old verified OTPs
+ * @param PDO $pdo
+ */
+function cleanupExpiredOTPs($pdo)
+{
+    $pdo->prepare("DELETE FROM password_reset_otps WHERE expires_at < NOW() OR verified = 1")->execute();
+}
+
+/**
+ * Check if OTP request cooldown is active for a user
+ * @param PDO $pdo
+ * @param int $userId
+ * @return bool True if cooldown is active (should block), false if OK to proceed
+ */
+function isOTPRequestOnCooldown($pdo, $userId)
+{
+    $stmt = $pdo->prepare("
+        SELECT created_at FROM password_reset_otps 
+        WHERE user_id = ? 
+        ORDER BY created_at DESC 
+        LIMIT 1
+    ");
+    $stmt->execute([$userId]);
+    $lastOtp = $stmt->fetch();
+
+    if ($lastOtp) {
+        $lastRequestTime = strtotime($lastOtp['created_at']);
+        if ((time() - $lastRequestTime) < OTP_REQUEST_COOLDOWN_SECONDS) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Create a new OTP record with hashed OTP
  * @param PDO $pdo
  * @param int $userId
  * @param string $email
- * @return string|false The OTP code or false on failure
+ * @return string|false The plain OTP code (for email) or false on failure
  */
 function createPasswordResetOTP($pdo, $userId, $email)
 {
+    // Cleanup expired/verified OTPs first
+    cleanupExpiredOTPs($pdo);
+
+    // Rate limit: enforce cooldown between requests
+    if (isOTPRequestOnCooldown($pdo, $userId)) {
+        return false;
+    }
+
     // Delete any existing unverified OTPs for this user
     $stmt = $pdo->prepare("DELETE FROM password_reset_otps WHERE user_id = ? AND verified = 0");
     $stmt->execute([$userId]);
 
     $otpCode = generateOTP();
+    $hashedOtp = password_hash($otpCode, PASSWORD_DEFAULT);
     $expiresAt = date('Y-m-d H:i:s', strtotime('+' . OTP_EXPIRY_MINUTES . ' minutes'));
 
-    $stmt = $pdo->prepare("INSERT INTO password_reset_otps (user_id, email, otp_code, expires_at) VALUES (?, ?, ?, ?)");
+    $stmt = $pdo->prepare("INSERT INTO password_reset_otps (user_id, email, otp_code, expires_at, attempts) VALUES (?, ?, ?, ?, 0)");
 
-    if ($stmt->execute([$userId, $email, $otpCode, $expiresAt])) {
+    if ($stmt->execute([$userId, $email, $hashedOtp, $expiresAt])) {
         return $otpCode;
     }
 
@@ -445,25 +511,41 @@ function createPasswordResetOTP($pdo, $userId, $email)
 }
 
 /**
- * Verify OTP code
+ * Verify OTP code using password_verify against hashed OTP
  * @param PDO $pdo
  * @param string $email
- * @param string $otpCode
+ * @param string $otpCode Plain OTP entered by user
  * @return array|false Returns OTP record if valid, false otherwise
  */
 function verifyOTP($pdo, $email, $otpCode)
 {
+    // Fetch all unexpired, unverified, non-locked OTPs for this email
     $stmt = $pdo->prepare("
         SELECT * FROM password_reset_otps 
         WHERE email = ? 
-        AND otp_code = ? 
         AND verified = 0 
         AND expires_at > NOW()
+        AND attempts < " . OTP_MAX_ATTEMPTS . "
         ORDER BY created_at DESC 
         LIMIT 1
     ");
-    $stmt->execute([$email, $otpCode]);
-    return $stmt->fetch();
+    $stmt->execute([$email]);
+    $record = $stmt->fetch();
+
+    if (!$record) {
+        return false;
+    }
+
+    // Verify the plain OTP against the stored hash
+    if (password_verify($otpCode, $record['otp_code'])) {
+        return $record;
+    }
+
+    // Increment failed attempts on mismatch
+    $stmt = $pdo->prepare("UPDATE password_reset_otps SET attempts = attempts + 1 WHERE id = ?");
+    $stmt->execute([$record['id']]);
+
+    return false;
 }
 
 /**
@@ -476,7 +558,7 @@ function verifyOTP($pdo, $email, $otpCode)
  */
 function resetPasswordWithOTP($pdo, $email, $otpCode, $newPassword)
 {
-    // Verify OTP again just to be safe
+    // Verify OTP
     $otpRecord = verifyOTP($pdo, $email, $otpCode);
 
     if (!$otpRecord) {
@@ -491,11 +573,19 @@ function resetPasswordWithOTP($pdo, $email, $otpCode, $newPassword)
         $stmt = $pdo->prepare("UPDATE users SET password = ? WHERE id = ?");
         $stmt->execute([$hashedPassword, $otpRecord['user_id']]);
 
-        // Mark OTP as verified
+        // Mark OTP as verified (prevents reuse)
         $stmt = $pdo->prepare("UPDATE password_reset_otps SET verified = 1 WHERE id = ?");
         $stmt->execute([$otpRecord['id']]);
 
+        // Delete all OTPs for this user (full cleanup)
+        $stmt = $pdo->prepare("DELETE FROM password_reset_otps WHERE user_id = ?");
+        $stmt->execute([$otpRecord['user_id']]);
+
         $pdo->commit();
+
+        // Invalidate current session and regenerate ID
+        session_regenerate_id(true);
+
         return true;
     }
     catch (Exception $e) {
