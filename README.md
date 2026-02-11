@@ -84,8 +84,8 @@ The database comes with pre-created accounts for testing:
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| **Admin** | `admin@shop.com` | `admin123` |
-| **User** | `test@example.com` | `test123` |
+| **Admin** | `` | `` |
+| **User** | `` | `` |
 
 *Note: Passwords are hashed in the database using `password_hash()`.*
 

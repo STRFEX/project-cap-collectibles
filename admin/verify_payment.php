@@ -102,93 +102,57 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
     <title>Payment Audit | Management Console</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-body: #f8fafc;
-            --primary-dark: #0f172a;
-            --accent-indigo: #6366f1;
-            --slate-600: #475569;
-            --slate-800: #1e293b;
-            --radius-xl: 1.25rem;
-            --radius-lg: 0.875rem;
-        }
-        body { 
-            font-family: 'Outfit', sans-serif; 
-            background-color: var(--bg-body);
-            color: var(--slate-800);
-        }
-        .navbar-admin {
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            padding: 1rem 1.5rem;
-        }
-        .audit-card {
-            border: none;
-            border-radius: var(--radius-xl);
-            background: white;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -2px rgba(0,0,0,0.02);
-            overflow: hidden;
-        }
-        .detail-label {
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: #94a3b8;
-            margin-bottom: 0.5rem;
-        }
-        .detail-value {
-            font-size: 1rem;
-            color: var(--slate-800);
-            margin-bottom: 1.5rem;
-            font-weight: 500;
-        }
-        .payment-proof-img {
-            max-width: 100%;
-            border-radius: var(--radius-lg);
-            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
-            border: 8px solid #fff;
-            transition: transform 0.3s ease;
-        }
-        .payment-proof-img:hover {
-            transform: scale(1.02);
-        }
-        .bg-indigo-soft { background: #eef2ff; color: #6366f1; }
-        .bg-amber-soft { background: #fffbeb; color: #f59e0b; }
-        
-        .animate-up {
-            animation: slideUp 0.5s ease-out forwards;
-        }
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/admin.css" rel="stylesheet">
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-admin sticky-top">
-        <div class="container-fluid">
-            <a class="navbar-brand fw-bold d-flex align-items-center" href="index.php">
-                <div class="bg-indigo-soft p-2 rounded-3 me-2 d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
-                    <i class="bi bi-shield-lock-fill" style="font-size: 1.2rem;"></i>
-                </div>
-                <span>CONSOLE <span class="text-white-50 small fw-light">v2.0</span></span>
-            </a>
-            <div class="ms-auto">
-                <a href="orders.php" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-500">
-                    <i class="bi bi-arrow-left me-1"></i> Return to Registry
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <a href="index.php" class="sidebar-brand">
+                    <i class="bi bi-gear-fill text-primary"></i>
+                    <span>CONSOLE <small class="opacity-50 fw-light">v2.0</small></span>
                 </a>
             </div>
-        </div>
-    </nav>
+            <nav class="sidebar-nav">
+                <a href="index.php" class="sidebar-link">
+                    <i class="bi bi-grid-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="orders.php" class="sidebar-link active">
+                    <i class="bi bi-receipt"></i>
+                    <span>Order History</span>
+                </a>
+                <hr class="mx-3 opacity-10">
+                <a href="<?php echo SITE_URL; ?>" class="sidebar-link">
+                    <i class="bi bi-eye"></i>
+                    <span>Live Site</span>
+                </a>
+                <a href="<?php echo SITE_URL; ?>/logout.php" class="sidebar-link text-danger">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Sign Out</span>
+                </a>
+            </nav>
+        </aside>
 
-    <main class="container py-5 animate-up">
-        <div class="mb-5">
-            <h6 class="text-accent-indigo fw-bold text-uppercase smallest letter-spacing-2 mb-2">Audit Process</h6>
-            <h1 class="display-6 fw-bold mb-0">Reviewing Order #<?php echo $orderId; ?></h1>
-        </div>
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Top Nav / Header Area -->
+            <header class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h6 class="text-primary fw-bold text-uppercase small letter-spacing-2 mb-1">Audit Process</h6>
+                    <h1 class="h2 fw-bold mb-0">Reviewing Order #<?php echo $orderId; ?></h1>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <a href="orders.php" class="btn btn-outline-secondary px-4 fw-bold">
+                        <i class="bi bi-arrow-left me-2"></i> Back to Registry
+                    </a>
+                </div>
+            </header>
 
         <?php echo $message; ?>
 
@@ -305,7 +269,8 @@ endif; ?>
                 </div>
             </div>
         </div>
-    </main>
+        </main>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

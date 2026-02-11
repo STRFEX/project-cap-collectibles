@@ -135,7 +135,7 @@ endif; ?>
 
             <div class="text-center mt-5">
                 <p class="smallest text-muted">
-                    Joined by over 5,000 collectors worldwide.
+                    Joined by over 1 collector(s).
                 </p>
             </div>
         </div>

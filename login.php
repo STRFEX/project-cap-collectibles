@@ -106,24 +106,7 @@ endif; ?>
                     </div>
                 </div>
                 
-                <div class="card-footer bg-light border-0 p-4 text-center">
-                    <div class="p-3 bg-white rounded-3 shadow-sm">
-                        <h6 class="smallest fw-bold text-muted text-uppercase mb-2 letter-spacing-1">Demo Access</h6>
-                        <div class="row g-2 smallest">
-                            <div class="col-6 text-start">
-                                <span class="text-muted">Admin:</span><br>
-                                <code class="text-primary">admin@shop.com</code>
-                            </div>
-                            <div class="col-6 text-start">
-                                <span class="text-muted">User:</span><br>
-                                <code class="text-primary">test@example.com</code>
-                            </div>
-                        </div>
-                        <div class="mt-2 pt-2 border-top">
-                            <small class="text-muted">Password: <code class="text-dark">admin123</code> or <code class="text-dark">test123</code></small>
-                        </div>
-                    </div>
-                </div>
+          
             </div>
             
             <div class="text-center mt-5">

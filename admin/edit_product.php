@@ -6,122 +6,57 @@
     <title>Edit Asset | Management Console</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-body: #f8fafc;
-            --primary-dark: #0f172a;
-            --accent-indigo: #6366f1;
-            --slate-600: #475569;
-            --slate-800: #1e293b;
-            --radius-xl: 1.25rem;
-            --radius-lg: 0.875rem;
-        }
-        body { 
-            font-family: 'Outfit', sans-serif; 
-            background-color: var(--bg-body);
-            color: var(--slate-800);
-        }
-        .navbar-admin {
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            padding: 1rem 1.5rem;
-        }
-        .form-card {
-            border: none;
-            border-radius: var(--radius-xl);
-            background: white;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -2px rgba(0,0,0,0.02);
-        }
-        .form-label {
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: #94a3b8;
-            margin-bottom: 0.75rem;
-        }
-        .form-control, .form-select {
-            border-radius: 0.75rem;
-            border: 1px solid #e2e8f0;
-            padding: 0.75rem 1rem;
-            background-color: #f8fafc;
-            color: var(--slate-800);
-            font-weight: 500;
-        }
-        .form-control:focus {
-            background-color: #fff;
-            border-color: var(--accent-indigo);
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
-        }
-        .preview-pane {
-            background-color: #f8fafc;
-            border: 2px dashed #e2e8f0;
-            border-radius: var(--radius-lg);
-            height: 320px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            position: relative;
-            transition: all 0.3s;
-        }
-        .preview-pane img {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-            padding: 1rem;
-        }
-        .btn-indigo {
-            background: var(--accent-indigo);
-            border: none;
-            color: white;
-            font-weight: 600;
-            border-radius: 1rem;
-            padding: 1rem;
-            transition: all 0.3s;
-        }
-        .btn-indigo:hover {
-            background: #4f46e5;
-            transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
-            color: white;
-        }
-        .bg-indigo-soft { background: #eef2ff; color: #6366f1; }
-        
-        .animate-up {
-            animation: slideUp 0.5s ease-out forwards;
-        }
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="../assets/css/admin.css" rel="stylesheet">
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-admin sticky-top">
-        <div class="container-fluid">
-            <a class="navbar-brand fw-bold d-flex align-items-center" href="index.php">
-                <div class="bg-indigo-soft p-2 rounded-3 me-2 d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
-                    <i class="bi bi-pencil-fill" style="font-size: 1.1rem;"></i>
-                </div>
-                <span>CONSOLE <span class="text-white-50 small fw-light">v2.0</span></span>
-            </a>
-            <div class="ms-auto">
-                <a href="index.php" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-500">
-                    <i class="bi bi-arrow-left me-1"></i> Exit Editor
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <a href="index.php" class="sidebar-brand">
+                    <i class="bi bi-gear-fill text-primary"></i>
+                    <span>CONSOLE <small class="opacity-50 fw-light">v2.0</small></span>
                 </a>
             </div>
-        </div>
-    </nav>
+            <nav class="sidebar-nav">
+                <a href="index.php" class="sidebar-link active">
+                    <i class="bi bi-grid-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="orders.php" class="sidebar-link">
+                    <i class="bi bi-receipt"></i>
+                    <span>Order History</span>
+                </a>
+                <hr class="mx-3 opacity-10">
+                <a href="<?php echo SITE_URL; ?>" class="sidebar-link">
+                    <i class="bi bi-eye"></i>
+                    <span>Live Site</span>
+                </a>
+                <a href="<?php echo SITE_URL; ?>/logout.php" class="sidebar-link text-danger">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Sign Out</span>
+                </a>
+            </nav>
+        </aside>
 
-    <main class="container py-5 animate-up">
-        <div class="mb-5">
-            <h6 class="text-accent-indigo fw-bold text-uppercase smallest letter-spacing-2 mb-2">Asset Modification</h6>
-            <h1 class="display-6 fw-bold mb-0">Edit Asset: #<?php echo $productId; ?></h1>
-            <p class="text-muted small mt-2">Currently Editing: <span class="fw-bold text-dark">"<?php echo htmlspecialchars($product['name']); ?>"</span></p>
-        </div>
+        <!-- Main Content -->
+            <!-- Top Nav / Header Area -->
+            <header class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h6 class="text-primary fw-bold text-uppercase small letter-spacing-2 mb-1">Asset Modification</h6>
+                    <h1 class="h2 fw-bold mb-0">Edit Asset: #<?php echo $productId; ?></h1>
+                    <p class="text-muted small mt-1">Refining: <span class="fw-bold text-dark">"<?php echo htmlspecialchars($product['name']); ?>"</span></p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <a href="index.php" class="btn btn-outline-secondary px-4 fw-bold">
+                        <i class="bi bi-arrow-left me-2"></i> Exit Editor
+                    </a>
+                </div>
+            </header>
 
         <?php if ($error): ?>
             <div class="alert alert-danger bg-danger bg-opacity-10 border-danger border-opacity-20 text-danger rounded-4 p-4 mb-4 d-flex align-items-center">
@@ -221,7 +156,8 @@ endforeach; ?>
                 </div>
             </div>
         </form>
-    </main>
+        </main>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>

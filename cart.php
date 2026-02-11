@@ -26,6 +26,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         exit;
     }
 
+    if (isset($_POST['action']) && $_POST['action'] == 'add') {
+        $itemId = intval($_POST['item_id']);
+        $type = sanitize($_POST['item_type'] ?? 'store');
+        $quantity = intval($_POST['quantity'] ?? 1);
+
+        if ($itemId > 0) {
+            addToCart($itemId, $quantity, $type);
+            $_SESSION['success_message'] = 'Item added to your collection!';
+            header('Location: cart.php');
+            exit;
+        }
+    }
+
     if (isset($_POST['remove_item'])) {
         removeFromCart(intval($_POST['item_id']), $_POST['item_type']);
         $_SESSION['success_message'] = 'Item removed from cart.';
