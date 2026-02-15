@@ -93,51 +93,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action'])) {
         $message = errorMessage("Failed to update status: " . $e->getMessage());
     }
 }
+$pageTitle = 'Payment Review';
+include 'includes/header.php';
+include 'includes/sidebar.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Audit | Management Console</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="../assets/css/admin.css" rel="stylesheet">
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico">
-    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
-</head>
-<body>
-    <div class="admin-wrapper">
-        <!-- Sidebar -->
-        <aside class="admin-sidebar">
-            <div class="sidebar-header">
-                <a href="index.php" class="sidebar-brand">
-                    <i class="bi bi-gear-fill text-primary"></i>
-                    <span>CONSOLE <small class="opacity-50 fw-light">v2.0</small></span>
-                </a>
-            </div>
-            <nav class="sidebar-nav">
-                <a href="index.php" class="sidebar-link">
-                    <i class="bi bi-grid-fill"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="orders.php" class="sidebar-link active">
-                    <i class="bi bi-receipt"></i>
-                    <span>Order History</span>
-                </a>
-                <hr class="mx-3 opacity-10">
-                <a href="<?php echo SITE_URL; ?>" class="sidebar-link">
-                    <i class="bi bi-eye"></i>
-                    <span>Live Site</span>
-                </a>
-                <a href="<?php echo SITE_URL; ?>/logout.php" class="sidebar-link text-danger">
-                    <i class="bi bi-box-arrow-right"></i>
-                    <span>Sign Out</span>
-                </a>
-            </nav>
-        </aside>
 
         <!-- Main Content -->
         <main class="admin-main">

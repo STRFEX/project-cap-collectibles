@@ -40,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $category = sanitize($_POST['category']);
     $condition = sanitize($_POST['condition']);
     $status = sanitize($_POST['status']);
+    $productId = !empty($_POST['product_id']) ? intval($_POST['product_id']) : null;
 
     // Validation
     if (empty($name) || empty($description) || $price <= 0 || empty($category) || empty($condition)) {
@@ -48,18 +49,29 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     else {
         $imageUrl = $item['image_url']; // Keep existing
 
-        // Check for new image
-        if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-            $newImageUrl = uploadProductImage($_FILES['image']);
-            if ($newImageUrl === false) {
-                $error = 'Image upload failed. Ensure file is JPG/PNG/GIF and under 5MB.';
+        if (isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
+            if ($_FILES['image']['error'] === UPLOAD_ERR_OK) {
+                $newImageUrl = uploadProductImage($_FILES['image']);
+                if ($newImageUrl === false) {
+                    $error = 'Image upload failed. Ensure file is JPG/PNG/GIF and under 5MB.';
+                }
+                else {
+                    // Delete old image if it exists
+                    if ($item['image_url'] && file_exists($item['image_url'])) {
+                        @unlink($item['image_url']);
+                    }
+                    $imageUrl = $newImageUrl;
+                }
             }
             else {
-                // Delete old image if it exists
-                if ($item['image_url'] && file_exists($item['image_url'])) {
-                    @unlink($item['image_url']);
+                switch ($_FILES['image']['error']) {
+                    case UPLOAD_ERR_INI_SIZE:
+                    case UPLOAD_ERR_FORM_SIZE:
+                        $error = 'The uploaded file is too large. Max 5MB allowed.';
+                        break;
+                    default:
+                        $error = 'Upload error (Code: ' . $_FILES['image']['error'] . '). Please try again.';
                 }
-                $imageUrl = $newImageUrl;
             }
         }
 
@@ -67,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             // Update user_items
             $stmt = $pdo->prepare("
                 UPDATE user_items 
-                SET name = ?, description = ?, price = ?, item_condition = ?, category = ?, image_url = ?, status = ?
+                SET name = ?, description = ?, price = ?, item_condition = ?, category = ?, image_url = ?, status = ?, product_id = ?
                 WHERE id = ? AND seller_id = ?
             ");
 
@@ -79,6 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $category,
             $imageUrl,
             $status,
+            $productId,
             $itemId,
             $userId
             ])) {
@@ -98,6 +111,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 // Get categories
 $categoriesStmt = $pdo->query("SELECT DISTINCT category FROM products UNION SELECT DISTINCT category FROM user_items ORDER BY category");
 $allCategories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
+
+// Fetch store products for referencing
+$productsStmt = $pdo->query("SELECT id, name, category, description, image_url FROM products ORDER BY name ASC");
+$storeProducts = $productsStmt->fetchAll();
 
 include 'includes/header.php';
 ?>
@@ -125,15 +142,40 @@ endif; ?>
                         <?php echo csrfField(); ?>
                         
                         <div class="row g-4">
+                            <div class="col-md-12 mb-3">
+                                <div class="card border-primary-subtle bg-primary-subtle bg-opacity-10 rounded-4">
+                                    <div class="card-body p-4">
+                                        <label class="form-label fw-bold small text-uppercase text-primary">
+                                            <i class="bi bi-search me-1"></i> Reference Shop Catalog (Optional)
+                                        </label>
+                                        <select id="productSelect" class="form-select border-0 shadow-sm" name="product_id">
+                                            <option value="">-- Template from official store listing --</option>
+                                            <?php foreach ($storeProducts as $storeProd): ?>
+                                                <option value="<?php echo $storeProd['id']; ?>" 
+                                                        <?php echo $item['product_id'] == $storeProd['id'] ? 'selected' : ''; ?>
+                                                        data-name="<?php echo htmlspecialchars($storeProd['name']); ?>"
+                                                        data-cat="<?php echo htmlspecialchars($storeProd['category']); ?>"
+                                                        data-desc="<?php echo htmlspecialchars($storeProd['description']); ?>"
+                                                        data-img="<?php echo htmlspecialchars($storeProd['image_url']); ?>">
+                                                    <?php echo htmlspecialchars($storeProd['name']); ?> (<?php echo htmlspecialchars($storeProd['category']); ?>)
+                                                </option>
+                                            <?php
+endforeach; ?>
+                                        </select>
+                                        <p class="smallest text-muted mt-2 mb-0 italic">Selecting a product will auto-fill the title, category, and description.</p>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="col-md-12">
                                 <label class="form-label fw-bold small text-uppercase text-muted">Item Title *</label>
-                                <input type="text" name="name" class="form-control" required 
+                                <input type="text" name="name" id="itemName" class="form-control" required 
                                        value="<?php echo htmlspecialchars($item['name']); ?>">
                             </div>
 
                             <div class="col-md-6">
                                 <label class="form-label fw-bold small text-uppercase text-muted">Category *</label>
-                                <input type="text" name="category" class="form-control" list="categoryList" required 
+                                <input type="text" name="category" id="itemCategory" class="form-control" list="categoryList" required 
                                        value="<?php echo htmlspecialchars($item['category']); ?>">
                                 <datalist id="categoryList">
                                     <?php foreach ($allCategories as $cat): ?>
@@ -177,18 +219,24 @@ endif; ?>
 
                             <div class="col-md-12">
                                 <label class="form-label fw-bold small text-uppercase text-muted">Technical Specifications *</label>
-                                <textarea name="description" class="form-control" rows="8" required><?php echo htmlspecialchars($item['description']); ?></textarea>
+                                <textarea name="description" id="itemDescription" class="form-control" rows="8" required><?php echo htmlspecialchars($item['description']); ?></textarea>
+                            </div>
+
+                            <div class="col-md-12 text-center d-none mb-3" id="officialRefImageContainer">
+                                <label class="form-label fw-bold small text-uppercase text-muted d-block mb-3">Official Reference Image</label>
+                                <img id="officialRefImage" src="#" class="img-fluid rounded-4 shadow-sm" style="max-height: 200px; border: 3px solid var(--bs-primary-bg-subtle);">
+                                <p class="smallest text-primary mt-2">Use this as a guide for your listing photo</p>
                             </div>
 
                             <div class="col-md-12">
                                 <label class="form-label fw-bold small text-uppercase text-muted">Asset Rendering</label>
                                 <div class="preview-pane border rounded-4 p-4 text-center bg-light mb-3">
-                                    <img id="imagePreview" src="<?php echo htmlspecialchars($item['image_url']); ?>" class="img-fluid rounded-3 shadow-sm" style="max-height: 300px;">
+                                    <img id="imagePreview" src="<?php echo SITE_URL . '/' . htmlspecialchars($item['image_url']); ?>" class="img-fluid rounded-3 shadow-sm" style="max-height: 300px;">
                                 </div>
                                 <label for="imageInput" class="btn btn-outline-primary btn-sm rounded-pill px-4">
                                     <i class="bi bi-cloud-arrow-up me-2"></i> Replace Visual
                                 </label>
-                                <input type="file" name="image" id="imageInput" class="d-none" accept="image/*">
+                                <input type="file" name="image" id="imageInput" class="visually-hidden" accept="image/*">
                                 <p class="smallest text-muted mt-2">Leave blank to keep current visualization. (Max 5MB)</p>
                             </div>
 
@@ -206,6 +254,41 @@ endif; ?>
 </div>
 
 <script>
+    const productSelect = document.getElementById('productSelect');
+    const itemName = document.getElementById('itemName');
+    const itemCategory = document.getElementById('itemCategory');
+    const itemDescription = document.getElementById('itemDescription');
+    const officialRefImageContainer = document.getElementById('officialRefImageContainer');
+    const officialRefImage = document.getElementById('officialRefImage');
+
+    function updateRefPreview() {
+        const option = productSelect.options[productSelect.selectedIndex];
+        if (option && option.value) {
+            const imgUrl = option.getAttribute('data-img');
+            if (imgUrl) {
+                officialRefImage.src = imgUrl;
+                officialRefImageContainer.classList.remove('d-none');
+            }
+        } else {
+            officialRefImageContainer.classList.add('d-none');
+        }
+    }
+
+    productSelect.addEventListener('change', function() {
+        const option = this.options[this.selectedIndex];
+        if (option && option.value) {
+            itemName.value = option.getAttribute('data-name');
+            itemCategory.value = option.getAttribute('data-cat');
+            itemDescription.value = option.getAttribute('data-desc');
+            updateRefPreview();
+        } else {
+            officialRefImageContainer.classList.add('d-none');
+        }
+    });
+
+    // Run on load if a product is already selected
+    document.addEventListener('DOMContentLoaded', updateRefPreview);
+
     document.getElementById('imageInput').addEventListener('change', function() {
         if (this.files && this.files[0]) {
             const reader = new FileReader();

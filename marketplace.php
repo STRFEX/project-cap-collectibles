@@ -135,7 +135,7 @@ endforeach; ?>
                         <div class="col-sm-6 col-md-4">
                             <div class="card product-card border-0 shadow-sm rounded-4 overflow-hidden h-100">
                                 <div class="position-relative">
-                                    <img src="<?php echo htmlspecialchars($item['image_url']); ?>" class="card-img-top object-fit-cover" style="height: 220px;" onerror="this.src='https://via.placeholder.com/300x220?text=Listing'">
+                                    <img src="<?php echo SITE_URL . '/' . htmlspecialchars($item['image_url']); ?>" class="card-img-top object-fit-cover" style="height: 220px;" onerror="this.src='https://via.placeholder.com/300x220?text=Listing'">
                                     <span class="badge bg-white text-dark position-absolute top-0 end-0 m-3 shadow-sm rounded-pill fw-bold" style="font-size: 0.7rem;">
                                         <?php echo htmlspecialchars($item['item_condition']); ?>
                                     </span>

@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     ");
                     $stmt->execute([
                         $orderId,
-                        ($item['item_type'] == 'store' ? $item['id'] : 0),
+                        ($item['item_type'] == 'store' ? $item['id'] : NULL),
                         ($item['item_type'] == 'marketplace' ? $item['id'] : NULL),
                         $item['item_type'],
                         $item['item_quantity'] ?? $item['quantity'], // Use quantity from cartItems

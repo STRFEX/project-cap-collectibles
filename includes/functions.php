@@ -279,6 +279,7 @@ function uploadProductImage($file)
     }
 
     if ($file['size'] > $maxSize) {
+        error_log("Upload failed: File too large (" . $file['size'] . " bytes)");
         return false;
     }
 
@@ -287,11 +288,15 @@ function uploadProductImage($file)
     finfo_close($finfo);
 
     if (!in_array($mimeType, $allowedTypes)) {
+        error_log("Upload failed: Invalid MIME type (" . $mimeType . ")");
         return false;
     }
 
     // Generate unique filename
-    $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (empty($extension)) {
+        $extension = ($mimeType == 'image/png') ? 'png' : 'jpg';
+    }
     $filename = uniqid('product_', true) . '.' . $extension;
     $destination = UPLOAD_DIR . $filename;
 
@@ -300,6 +305,7 @@ function uploadProductImage($file)
         return 'uploads/' . $filename;
     }
 
+    error_log("Upload failed: move_uploaded_file failed to move " . $file['tmp_name'] . " to " . $destination . " (Check permissions)");
     return false;
 }
 
@@ -461,19 +467,12 @@ function isOTPRequestOnCooldown($pdo, $userId)
     $stmt = $pdo->prepare("
         SELECT created_at FROM password_reset_otps 
         WHERE user_id = ? 
+        AND TIMESTAMPDIFF(SECOND, created_at, NOW()) < ?
         ORDER BY created_at DESC 
         LIMIT 1
     ");
-    $stmt->execute([$userId]);
-    $lastOtp = $stmt->fetch();
-
-    if ($lastOtp) {
-        $lastRequestTime = strtotime($lastOtp['created_at']);
-        if ((time() - $lastRequestTime) < OTP_REQUEST_COOLDOWN_SECONDS) {
-            return true;
-        }
-    }
-    return false;
+    $stmt->execute([$userId, OTP_REQUEST_COOLDOWN_SECONDS]);
+    return (bool)$stmt->fetch();
 }
 
 /**
@@ -499,11 +498,13 @@ function createPasswordResetOTP($pdo, $userId, $email)
 
     $otpCode = generateOTP();
     $hashedOtp = password_hash($otpCode, PASSWORD_DEFAULT);
-    $expiresAt = date('Y-m-d H:i:s', strtotime('+' . OTP_EXPIRY_MINUTES . ' minutes'));
 
-    $stmt = $pdo->prepare("INSERT INTO password_reset_otps (user_id, email, otp_code, expires_at, attempts) VALUES (?, ?, ?, ?, 0)");
+    $stmt = $pdo->prepare("
+        INSERT INTO password_reset_otps (user_id, email, otp_code, expires_at, attempts) 
+        VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE), 0)
+    ");
 
-    if ($stmt->execute([$userId, $email, $hashedOtp, $expiresAt])) {
+    if ($stmt->execute([$userId, $email, $hashedOtp, OTP_EXPIRY_MINUTES])) {
         return $otpCode;
     }
 

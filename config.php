@@ -43,7 +43,7 @@ define('DB_PASS', getenv('DB_PASS') ?: '');
 
 // Site configuration
 define('SITE_URL', getenv('SITE_URL') ?: 'http://localhost/shop');
-define('UPLOAD_DIR', __DIR__ . '/uploads/');
+define('UPLOAD_DIR', __DIR__ . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR);
 
 // Email / SMTP Configuration
 define('SMTP_HOST', getenv('SMTP_HOST') ?: 'smtp.gmail.com');

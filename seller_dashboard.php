@@ -200,7 +200,7 @@ else: ?>
                                 <tr>
                                     <td class="ps-4 py-3">
                                         <div class="d-flex align-items-center">
-                                            <img src="<?php echo htmlspecialchars($item['image_url']); ?>" class="rounded-3 me-3 object-fit-cover shadow-sm" style="width: 50px; height: 50px;" onerror="this.src='https://via.placeholder.com/50?text=NA'">
+                                            <img src="<?php echo SITE_URL . '/' . htmlspecialchars($item['image_url']); ?>" class="rounded-3 me-3 object-fit-cover shadow-sm" style="width: 50px; height: 50px;" onerror="this.src='https://via.placeholder.com/50?text=NA'">
                                             <div>
                                                 <h6 class="fw-bold mb-0"><?php echo htmlspecialchars($item['name']); ?></h6>
                                                 <span class="smallest text-uppercase text-muted fw-bold"><?php echo htmlspecialchars($item['item_condition']); ?></span>

@@ -30,8 +30,8 @@ generateCsrfToken();
     <!-- Custom CSS -->
     <link href="<?php echo SITE_URL; ?>/assets/css/style.css" rel="stylesheet">
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="<?php echo SITE_URL; ?>/assets/img/favicon.ico">
-    <link rel="icon" type="image/svg+xml" href="<?php echo SITE_URL; ?>/assets/img/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="<?php echo SITE_URL; ?>/assets/images/favicon.ico?v=1.1">
+    <link rel="icon" type="image/svg+xml" href="<?php echo SITE_URL; ?>/assets/images/favicon.svg?v=1.1">
 </head>
 <body class="d-flex flex-column min-vh-100">
     <!-- Navigation -->

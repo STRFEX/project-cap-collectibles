@@ -1,51 +1,29 @@
-/* ==========================================================================
-   Collectibles Shop - Admin Console Design System
-   Architecture: Sidebar Layout with Card Components
-   ========================================================================== */
-
+/* Admin Panel Styles - Unified with main design system */
 :root {
-    /* 1. Sync with style.css Core Palette */
+    --sidebar-width: 260px;
+    --sidebar-bg: #fff;
+
+    /* Unified Tokens from style.css */
     --primary: #0f172a;
-    /* Slate 900 */
     --primary-light: #1e293b;
-    /* Slate 800 */
     --accent: #2563eb;
-    /* Blue 600 (System Accent) */
     --accent-hover: #1d4ed8;
-    /* Blue 700 */
-    --accent-soft: rgba(37, 99, 235, 0.08);
-
-    /* Semantic Colors */
-    --success: #10b981;
-    --danger: #ef4444;
-    --warning: #f59e0b;
+    --accent-soft: rgba(37, 99, 235, 0.1);
     --background: #f8fafc;
-    --card-bg: #ffffff;
-
-    /* Design Tokens from style.css */
-    --radius-md: 12px;
-    --radius-lg: 20px;
-    --radius-xl: 32px;
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
-
-    /* Layout Specific */
-    --sidebar-bg: #0f172a;
-    /* Matches --primary */
-    --sidebar-width: 280px;
     --border-subtle: #e2e8f0;
+    --text-main: #334155;
+    --text-muted: #64748b;
+
+    /* Compatibility mapping for existing admin classes */
+    --primary-color: var(--accent);
+    --bg-light: var(--background);
 }
 
-/* --------------------------------------------------------------------------
-   Layout Refinement
-   -------------------------------------------------------------------------- */
 body {
-    background-color: var(--background);
-    color: var(--primary);
+    background-color: var(--bg-light);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
+    color: var(--text-main);
+    overflow-x: hidden;
 }
 
 .admin-wrapper {
@@ -56,64 +34,60 @@ body {
 /* Sidebar */
 .admin-sidebar {
     width: var(--sidebar-width);
-    background: var(--sidebar-bg);
-    color: var(--text-white);
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--border-subtle);
     position: fixed;
-    height: 100vh;
-    overflow-y: auto;
+    top: 0;
+    bottom: 0;
+    left: 0;
     z-index: 1000;
-    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
 }
 
 .sidebar-header {
-    padding: 2rem 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 2.5rem 1.5rem;
 }
 
 .sidebar-brand {
-    font-size: 1.25rem;
-    font-weight: 800;
     text-decoration: none;
-    color: var(--card-bg);
+    font-weight: 800;
+    color: var(--primary);
+    font-size: 1.25rem;
+    letter-spacing: -0.04em;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    letter-spacing: -0.05em;
-}
-
-.sidebar-brand span {
-    color: white;
-}
-
-.sidebar-brand i {
-    color: var(--accent);
 }
 
 .sidebar-nav {
-    padding: 1.5rem 0;
+    padding: 0 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
 }
 
 .sidebar-link {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 0.875rem 1.5rem;
-    color: #94a3b8;
-    /* Slate 400 */
+    padding: 0.85rem 1.25rem;
+    color: var(--text-muted);
     text-decoration: none;
-    transition: all 0.2s;
+    border-radius: 12px;
     font-weight: 500;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    gap: 0.85rem;
 }
 
 .sidebar-link:hover {
-    background: rgba(255, 255, 255, 0.05);
-    color: white;
+    background-color: var(--accent-soft);
+    color: var(--accent);
 }
 
 .sidebar-link.active {
-    background: var(--accent-soft);
+    background-color: var(--accent-soft);
     color: var(--accent);
-    border-right: 4px solid var(--accent);
+    font-weight: 600;
 }
 
 .sidebar-link i {
@@ -124,184 +98,72 @@ body {
 .admin-main {
     flex: 1;
     margin-left: var(--sidebar-width);
-    padding: 3rem;
-    transition: all 0.3s ease;
+    padding: 4rem;
+    width: calc(100% - var(--sidebar-width));
 }
 
-/* --------------------------------------------------------------------------
-   Components (Synchronized with style.css)
-   -------------------------------------------------------------------------- */
-
-/* Progressing stats */
-.stats-card {
+/* Cards */
+.card {
     border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    background: white;
-    box-shadow: var(--shadow-sm);
-    padding: 2rem;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+    border-radius: 1.25rem;
+    background: #fff;
+}
+
+.audit-card {
     height: 100%;
-    transition: var(--transition, all 0.2s ease);
 }
 
-.stats-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-}
-
-.stats-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: var(--radius-md);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    margin-bottom: 1.25rem;
-    background: var(--accent-soft);
-    color: var(--accent);
-}
-
-/* Management Card */
-.mgmt-card {
-    background: white;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
-}
-
-.mgmt-header {
-    padding: 1.5rem 2rem;
-    background: white;
-    border-bottom: 1px solid var(--border-subtle);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-/* Tables */
-.table {
-    margin-bottom: 0;
-}
-
-.table thead th {
-    background: var(--background);
-    color: var(--secondary);
+.detail-label {
     font-size: 0.75rem;
     text-transform: uppercase;
-    font-weight: 700;
     letter-spacing: 0.05em;
-    padding: 1rem 2rem;
-    border-top: none;
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.table tbody td {
-    padding: 1.25rem 2rem;
-    vertical-align: middle;
-    border-bottom: 1px solid var(--border-subtle);
-    color: var(--primary-light);
-}
-
-/* Buttons */
-.btn-primary {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    border-radius: var(--radius-md);
-    padding: 0.75rem 1.5rem;
-    font-weight: 600;
-    transition: all 0.2s;
-}
-
-.btn-primary:hover {
-    background-color: var(--accent-hover);
-    border-color: var(--accent-hover);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-}
-
-/* Status Badges */
-.status-badge {
-    padding: 0.5rem 1rem;
-    border-radius: 9999px;
-    font-size: 0.7rem;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
 }
 
-.status-pending {
-    background: #fffbeb;
-    color: #b45309;
+.detail-value {
+    color: var(--text-main);
 }
 
-.status-success {
-    background: #ecfdf5;
-    color: #047857;
+.letter-spacing-2 {
+    letter-spacing: 2px;
 }
 
-.status-danger {
-    background: #fef2f2;
-    color: #b91c1c;
+.smallest {
+    font-size: 0.75rem;
 }
 
-.status-info {
-    background: #eff6ff;
-    color: #1d4ed8;
+.fw-500 {
+    font-weight: 500;
 }
 
-/* Product Images */
-.product-thumb {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-    border-radius: var(--radius-sm);
-    background: var(--background);
-    border: 1px solid var(--border-subtle);
-}
-
-/* Forms */
-.form-card {
-    background: white;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border-subtle);
-    padding: 2.5rem;
-    box-shadow: var(--shadow-sm);
-}
-
-.form-label {
+.fw-600 {
     font-weight: 600;
-    color: var(--primary);
-    margin-bottom: 0.75rem;
-    font-size: 0.875rem;
 }
 
-.form-control,
-.form-select {
-    border-radius: var(--radius-md);
-    border: 1.5px solid var(--border-subtle);
-    padding: 0.75rem 1.25rem;
-    font-size: 0.95rem;
-    transition: all 0.2s ease;
+.bg-accent-soft {
+    background-color: var(--accent-soft);
 }
 
-.form-control:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
-    background: white;
+.border-indigo {
+    border-color: #6366f1 !important;
 }
 
-/* Custom Responsive Sidebar for small screens */
-@media (max-width: 991.98px) {
-    .admin-sidebar {
-        margin-left: calc(-1 * var(--sidebar-width));
-    }
+.object-fit-cover {
+    object-fit: cover;
+}
 
-    .admin-sidebar.show {
-        margin-left: 0;
-    }
+/* Payment Proof Image */
+.payment-proof-img {
+    max-width: 100%;
+    border-radius: 1rem;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    transition: transform 0.2s;
+    border: 1px solid var(--border-subtle);
+}
 
-    .admin-main {
-        margin-left: 0;
-    }
+.payment-proof-img:hover {
+    transform: scale(1.01);
 }

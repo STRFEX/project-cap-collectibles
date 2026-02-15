@@ -44,6 +44,8 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
+    seller_id INT DEFAULT 0,
+    order_type ENUM('store', 'marketplace') DEFAULT 'store',
     order_date DATETIME DEFAULT CURRENT_TIMESTAMP,
     total DECIMAL(10, 2) NOT NULL,
     status VARCHAR(50) DEFAULT 'pending',
@@ -85,11 +87,14 @@ CREATE TABLE IF NOT EXISTS payments (
 CREATE TABLE IF NOT EXISTS order_items (
     id INT AUTO_INCREMENT PRIMARY KEY,
     order_id INT NOT NULL,
-    product_id INT NOT NULL,
+    product_id INT DEFAULT NULL,
+    item_type ENUM('store', 'marketplace') DEFAULT 'store',
+    user_item_id INT DEFAULT NULL,
     quantity INT NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
     FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_item_id) REFERENCES user_items(id) ON DELETE SET NULL,
     INDEX idx_order_id (order_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -122,6 +127,7 @@ CREATE TABLE IF NOT EXISTS password_reset_otps (
 CREATE TABLE IF NOT EXISTS user_items (
     id INT AUTO_INCREMENT PRIMARY KEY,
     seller_id INT NOT NULL,
+    product_id INT DEFAULT NULL,
     name VARCHAR(255) NOT NULL,
     description TEXT NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
@@ -132,19 +138,15 @@ CREATE TABLE IF NOT EXISTS user_items (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (seller_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL,
     INDEX idx_seller (seller_id),
     INDEX idx_category (category),
     INDEX idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================
--- NOTE: The following ALTER statements are added for existing databases
+-- NOTE: Migrations now integrated into table definitions above
 -- ============================================
--- ALTER TABLE orders ADD COLUMN seller_id INT DEFAULT 0;
--- ALTER TABLE orders ADD COLUMN order_type ENUM('store', 'marketplace') DEFAULT 'store';
--- ALTER TABLE order_items ADD COLUMN item_type ENUM('store', 'marketplace') DEFAULT 'store';
--- ALTER TABLE order_items ADD COLUMN user_item_id INT DEFAULT NULL;
--- ALTER TABLE order_items ADD FOREIGN KEY (user_item_id) REFERENCES user_items(id) ON DELETE SET NULL;
 
 -- ============================================
 -- Sample Data: Products

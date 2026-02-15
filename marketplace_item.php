@@ -8,11 +8,13 @@ require_once 'includes/functions.php';
 
 $itemId = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
-// Fetch item with seller info
+// Fetch item with seller info and optional official product info
 $stmt = $pdo->prepare("
-    SELECT ui.*, u.full_name as seller_name, u.email as seller_email, u.created_at as seller_joined
+    SELECT ui.*, u.full_name as seller_name, u.email as seller_email, u.created_at as seller_joined,
+           p.name as official_name
     FROM user_items ui
     JOIN users u ON ui.seller_id = u.id
+    LEFT JOIN products p ON ui.product_id = p.id
     WHERE ui.id = ? AND ui.status = 'active'
 ");
 $stmt->execute([$itemId]);
@@ -53,6 +55,17 @@ include 'includes/header.php';
                     Verified Member Listing
                 </span>
                 <h1 class="display-5 fw-bold mb-2"><?php echo htmlspecialchars($item['name']); ?></h1>
+                
+                <?php if ($item['product_id']): ?>
+                    <div class="mb-3">
+                        <span class="smallest text-muted text-uppercase fw-bold d-block mb-1">Official Reference</span>
+                        <a href="product_details.php?id=<?php echo $item['product_id']; ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold">
+                            <i class="bi bi-info-circle me-1"></i> Based on: <?php echo htmlspecialchars($item['official_name']); ?>
+                        </a>
+                    </div>
+                <?php
+endif; ?>
+
                 <div class="d-flex align-items-center gap-2 mb-4">
                     <span class="badge bg-primary rounded-pill px-3"><?php echo htmlspecialchars($item['category']); ?></span>
                     <span class="badge bg-light text-muted border rounded-pill px-3"><?php echo htmlspecialchars($item['item_condition']); ?> Condition</span>
